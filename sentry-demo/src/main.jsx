@@ -1,32 +1,34 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import * as Sentry from "@sentry/react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-
 import App from "./App";
+import About from "./pages/About";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// STEP A — initialize Sentry
 Sentry.init({
-  dsn: "PASTE_YOUR_DSN_HERE",
+  dsn: "https://0cf512e1a98c8323a5596bbca9aed658@o4511373263568896.ingest.us.sentry.io/4511373700628480",
+  tracesSampler: (context) => {
+    const route = context.transactionContext.name;
 
-  // enables performance tracking (spans + traces)
-  integrations: [
-    Sentry.browserTracingIntegration(),
-  ],
+    if (route === "/about") {
+      return 0.1; // aggressively sample /about
+    }
 
-  // global sampling rate (we’ll override later)
-  tracesSampleRate: 1.0,
+    return 1.0; // keep other routes
+  },
+  sendDefaultPii: true,
+  normalizeDepth: 10, 
+  maxValueLength: 1000,
+  tracesSampleRate: 0.1
 });
 
-// STEP B — simple router
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <App />,
-  },
-]);
 
-// STEP C — render app
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <RouterProvider router={router} />
+  <BrowserRouter>
+    <Routes>
+      <Route path="/" element={<App />} />
+      <Route path="/about" element={<About />} />
+    </Routes>
+  </BrowserRouter>
 );
+
